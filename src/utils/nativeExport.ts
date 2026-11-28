@@ -25,11 +25,21 @@ export async function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
+function sanitizeExportFileName(fileName: string): string {
+  const baseName = fileName.split(/[\\/]/).pop() || 'Laporan_Proyek_GKM';
+  const cleaned = baseName
+    .replace(/\.\.+/g, '.')
+    .replace(/[^a-zA-Z0-9._-]/g, '_')
+    .replace(/^\.+/, '');
+  return cleaned || 'Laporan_Proyek_GKM';
+}
+
 function triggerBrowserDownload(blob: Blob, fileName: string) {
+  const safeName = sanitizeExportFileName(fileName);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = fileName;
+  a.download = safeName;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -48,10 +58,12 @@ export async function saveExportedFile(
   fileName: string,
   kind: ExportKind
 ): Promise<string> {
+  const safeFileName = sanitizeExportFileName(fileName);
+
   if (!Capacitor.isNativePlatform()) {
-    triggerBrowserDownload(blob, fileName);
+    triggerBrowserDownload(blob, safeFileName);
     return kind === 'jpg'
-      ? `JPG (${fileName}) selesai diunduh`
+      ? `JPG (${safeFileName}) selesai diunduh`
       : kind === 'pdf'
       ? 'Unduh PDF selesai'
       : 'Unduh Word (.docx) selesai';
@@ -81,7 +93,7 @@ export async function saveExportedFile(
     if (typeof mediaAny.savePublicFile === 'function') {
       await mediaAny.savePublicFile({
         base64Data,
-        fileName,
+        fileName: safeFileName,
         mimeType,
         folder: targetFolder,
       });
@@ -95,7 +107,7 @@ export async function saveExportedFile(
   }
 
   // 2. Fallback via Capacitor Filesystem
-  const relativePath = `${targetFolder}/${fileName}`;
+  const relativePath = `${targetFolder}/${safeFileName}`;
   try {
     await Filesystem.writeFile({
       path: relativePath,
@@ -105,7 +117,7 @@ export async function saveExportedFile(
     });
   } catch {
     await Filesystem.writeFile({
-      path: `GKM_ProyekDocs/${fileName}`,
+      path: `GKM_ProyekDocs/${safeFileName}`,
       data: base64Data,
       directory: Directory.Documents,
       recursive: true,
@@ -126,6 +138,7 @@ export async function shareExportedFile(
   fileName: string,
   kind: ExportKind
 ): Promise<void> {
+  const safeFileName = sanitizeExportFileName(fileName);
   const mimeType =
     kind === 'jpg'
       ? 'image/jpeg'
@@ -136,14 +149,14 @@ export async function shareExportedFile(
   if (Capacitor.isNativePlatform()) {
     const base64Data = await blobToBase64(blob);
     await Filesystem.writeFile({
-      path: fileName,
+      path: safeFileName,
       data: base64Data,
       directory: Directory.Cache,
       recursive: true,
     });
 
     const uriResult = await Filesystem.getUri({
-      path: fileName,
+      path: safeFileName,
       directory: Directory.Cache,
     });
 
@@ -155,7 +168,7 @@ export async function shareExportedFile(
   }
 
   // Web Browser fallback: use Web Share API with files if available
-  const file = new File([blob], fileName, { type: mimeType });
+  const file = new File([blob], safeFileName, { type: mimeType });
   if (
     typeof navigator !== 'undefined' &&
     typeof navigator.canShare === 'function' &&
@@ -169,5 +182,5 @@ export async function shareExportedFile(
   }
 
   // Desktop web fallback: download directly
-  triggerBrowserDownload(blob, fileName);
+  triggerBrowserDownload(blob, safeFileName);
 }

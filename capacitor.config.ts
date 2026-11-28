@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'GKM DOCUPRO',
   webDir: 'dist',
   android: {
-    allowMixedContent: true,
+    allowMixedContent: false,
   },
   plugins: {
     Media: {
