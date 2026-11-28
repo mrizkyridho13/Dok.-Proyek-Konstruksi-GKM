@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
   Eye,
@@ -16,6 +16,24 @@ import {
 import { ReportMeta } from '../types/report';
 import { PWAInstallButton } from './PWAInstallButton';
 import { useOnlineStatus } from '../hooks/usePWAInstall';
+
+const GITHUB_RELEASES_FALLBACK_URL =
+  'https://github.com/mrizkyridho13/Dok.-Proyek-Konstruksi-GKM/releases/latest';
+const GITHUB_RELEASES_API_URL =
+  'https://api.github.com/repos/mrizkyridho13/Dok.-Proyek-Konstruksi-GKM/releases/latest';
+
+function isSafeGithubDownloadUrl(rawUrl: unknown): rawUrl is string {
+  if (typeof rawUrl !== 'string') return false;
+  try {
+    const parsed = new URL(rawUrl);
+    return (
+      parsed.protocol === 'https:' &&
+      (parsed.hostname === 'github.com' || parsed.hostname.endsWith('.githubusercontent.com'))
+    );
+  } catch {
+    return false;
+  }
+}
 
 interface HeaderProps {
   meta: ReportMeta;
@@ -49,6 +67,61 @@ export const Header: React.FC<HeaderProps> = ({
   const isOnline = useOnlineStatus();
   const isNativeApp = Capacitor.isNativePlatform();
   const isFillMode = (meta.photoFitMode || 'original') === 'fill';
+  const [apkDownloadUrl, setApkDownloadUrl] = useState<string>(GITHUB_RELEASES_FALLBACK_URL);
+
+  useEffect(() => {
+    if (isNativeApp) return;
+
+    const controller = new AbortController();
+    let active = true;
+
+    const resolveLatestApkUrl = async () => {
+      try {
+        const res = await fetch(GITHUB_RELEASES_API_URL, {
+          headers: { Accept: 'application/vnd.github+json' },
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+
+        const data = (await res.json()) as {
+          html_url?: string;
+          assets?: Array<{ name?: string; browser_download_url?: string }>;
+        };
+
+        const assets = Array.isArray(data.assets) ? data.assets : [];
+        const preferredAsset =
+          assets.find(
+            (a) =>
+              typeof a.name === 'string' &&
+              a.name.toLowerCase() === 'gkm-docupro.apk' &&
+              isSafeGithubDownloadUrl(a.browser_download_url)
+          ) ||
+          assets.find(
+            (a) =>
+              typeof a.name === 'string' &&
+              a.name.toLowerCase().endsWith('.apk') &&
+              isSafeGithubDownloadUrl(a.browser_download_url)
+          );
+
+        if (!active) return;
+
+        if (preferredAsset && isSafeGithubDownloadUrl(preferredAsset.browser_download_url)) {
+          setApkDownloadUrl(preferredAsset.browser_download_url);
+        } else if (isSafeGithubDownloadUrl(data.html_url)) {
+          setApkDownloadUrl(data.html_url);
+        }
+      } catch {
+        // Keep fallback URL to /releases/latest on network/offline/rate-limit errors
+      }
+    };
+
+    void resolveLatestApkUrl();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [isNativeApp]);
 
   const handleToggleLabels = () => {
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
@@ -61,11 +134,11 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="w-full bg-[#166534] text-white border-b-2 border-[#052E16] select-none shadow-xs">
-      <div className="w-full max-w-md md:max-w-3xl lg:max-w-4xl mx-auto px-2.5 sm:px-4 py-2 md:py-2.5 space-y-2">
+    <header className="w-full max-w-full overflow-x-hidden bg-[#166534] text-white border-b-2 border-[#052E16] select-none shadow-xs">
+      <div className="w-full max-w-full sm:max-w-md md:max-w-3xl lg:max-w-4xl mx-auto px-2.5 sm:px-4 py-2 md:py-2.5 space-y-2 overflow-x-hidden">
         {/* Row 1: Brand & Top Utilities with GKM Logo */}
-        <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 max-w-full">
             <img
               src="/logo.jpg"
               alt="Logo PT. Griya Konstruksi Mandiri"
@@ -81,16 +154,16 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0 ml-auto">
+          <div className="w-full sm:w-auto flex flex-wrap items-center gap-2 min-w-0 sm:ml-auto">
             {!isNativeApp && (
               <>
                 <PWAInstallButton />
                 <a
-                  href="https://github.com/mrizkyridho13/Dok.-Preventive-Maintenance/releases/latest/download/GKM-DOCUPRO.apk"
+                  href={apkDownloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-7 md:h-8 px-2.5 rounded-lg bg-[#14532D] hover:bg-[#0B3B1E] active:bg-[#052E16] text-[#FACC15] border border-[#FACC15]/60 text-[11px] md:text-xs font-bold flex items-center gap-1.5 shadow-xs transition active:scale-95"
-                  title="Download aplikasi Android (GKM-DOCUPRO.apk)"
+                  className="h-8 px-2.5 rounded-lg bg-[#14532D] hover:bg-[#0B3B1E] active:bg-[#052E16] text-[#FACC15] border border-[#FACC15]/60 text-[11px] md:text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 max-w-full whitespace-nowrap"
+                  title="Download aplikasi Android resmi terbaru (GKM-DocuPro.apk)"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -108,10 +181,10 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onOpenMetaModal}
-              className="h-7 md:h-8 px-2.5 md:px-3 bg-[#14532D] hover:bg-[#0B3B1E] active:bg-[#052E16] text-white border border-white/30 text-[11px] md:text-xs font-bold flex items-center gap-1 transition active:scale-95"
+              className="h-8 px-2.5 md:px-3 bg-[#14532D] hover:bg-[#0B3B1E] active:bg-[#052E16] text-white border border-white/30 text-[11px] md:text-xs font-bold flex items-center justify-center gap-1 transition active:scale-95 max-w-full whitespace-nowrap"
               title="Isi Kop Laporan Proyek (Nama Proyek, Lokasi, Kategori, Item, Pelaksana, Tanggal)"
             >
-              <Building className="w-3 h-3 md:w-3.5 md:h-3.5 text-[#FACC15]" />
+              <Building className="w-3 h-3 md:w-3.5 md:h-3.5 text-[#FACC15] shrink-0" />
               <span>Data Proyek</span>
             </button>
           </div>

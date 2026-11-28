@@ -37,11 +37,11 @@ export const SheetGrid: React.FC<SheetGridProps> = ({
   const rightLabel = (afterLabelText || DEFAULT_AFTER_LABEL).trim() || DEFAULT_AFTER_LABEL;
 
   return (
-    <div className="w-full space-y-2.5 md:space-y-3">
+    <div className="w-full max-w-full overflow-x-hidden space-y-2.5 md:space-y-3">
       {sheet.rows.map((row, rIdx) => (
         <div
           key={row.id || `row-${rIdx}`}
-          className="bg-white border border-[#052E16] p-1.5 sm:p-2 md:p-3 rounded-none shadow-2xs min-w-0"
+          className="w-full max-w-full bg-white border border-[#052E16] p-1.5 sm:p-2 md:p-3 rounded-none shadow-2xs min-w-0 overflow-x-hidden"
         >
           {/* Baris Pasangan Komparasi - Bersih Putih Hemat Tinta */}
           <div className="flex items-center justify-between pb-1 mb-1.5 md:mb-2 border-b border-slate-200 text-xs gap-2">

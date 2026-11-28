@@ -13,8 +13,8 @@ export const PWAInstallButton: React.FC = () => {
 
   if (isInstalled) {
     return (
-      <div className="hidden sm:flex items-center gap-1 px-2 py-1 bg-[#14532D] text-white border border-white/30 text-[11px] font-bold">
-        <Check className="w-3 h-3 text-[#FACC15]" />
+      <div className="hidden sm:flex items-center gap-1 h-8 px-2.5 bg-[#14532D] text-white border border-white/30 text-[11px] font-bold whitespace-nowrap">
+        <Check className="w-3 h-3 text-[#FACC15] shrink-0" />
         <span>Mode Aplikasi</span>
       </div>
     );
@@ -25,9 +25,9 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={install}
-        className="flex items-center gap-1.5 rounded-lg bg-[#FACC15] hover:bg-yellow-300 px-3 py-1.5 text-xs font-extrabold text-slate-950 shadow-sm transition active:scale-95 border border-[#0B3B1E]"
+        className="h-8 flex items-center justify-center gap-1.5 rounded-lg bg-[#FACC15] hover:bg-yellow-300 px-3 text-[11px] md:text-xs font-extrabold text-slate-950 shadow-sm transition active:scale-95 border border-[#0B3B1E] max-w-full whitespace-nowrap"
       >
-        <Download className="w-3.5 h-3.5 text-slate-950 stroke-[3]" />
+        <Download className="w-3.5 h-3.5 text-slate-950 stroke-[3] shrink-0" />
         <span>Install Aplikasi (PWA)</span>
       </button>
     );
@@ -39,9 +39,9 @@ export const PWAInstallButton: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="flex items-center gap-1.5 rounded-lg bg-[#14532D] hover:bg-[#0B3B1E] px-2.5 py-1.5 text-xs font-medium text-white border border-white/30 transition"
+          className="h-8 flex items-center justify-center gap-1.5 rounded-lg bg-[#14532D] hover:bg-[#0B3B1E] px-2.5 text-[11px] md:text-xs font-medium text-white border border-white/30 transition max-w-full whitespace-nowrap"
         >
-          <Smartphone className="w-3.5 h-3.5 text-[#FACC15]" />
+          <Smartphone className="w-3.5 h-3.5 text-[#FACC15] shrink-0" />
           <span>Pasang di HP</span>
         </button>
 

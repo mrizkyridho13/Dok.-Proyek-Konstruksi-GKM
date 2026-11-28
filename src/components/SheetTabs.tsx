@@ -29,9 +29,9 @@ export const SheetTabs: React.FC<SheetTabsProps> = ({
   });
 
   return (
-    <div className="w-full bg-[#14532D] text-white p-2.5 sm:p-3 border border-[#0B3B1E] space-y-2 select-none shadow-2xs">
+    <div className="w-full max-w-full overflow-x-hidden bg-[#14532D] text-white p-2.5 sm:p-3 border border-[#0B3B1E] space-y-2 select-none shadow-2xs">
       {/* 1. Main Sheet Pager */}
-      <div className="flex items-center justify-between gap-1.5">
+      <div className="flex items-center justify-between gap-1.5 min-w-0">
         <button
           type="button"
           disabled={activeSheetIndex === 0}
@@ -84,12 +84,12 @@ export const SheetTabs: React.FC<SheetTabsProps> = ({
       </div>
 
       {/* 2. Sub-Bar: Info Ringkas & Aksi Hapus / Reset */}
-      <div className="flex items-center justify-between gap-1 text-[11px] text-white/90 pt-1 border-t border-white/20">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-white/90 pt-1 border-t border-white/20">
         <div>
           Foto Lembar Ini: <strong className="text-[#FACC15] tabular-nums">{currentSheetFilled}/6</strong> &bull; Total Lembar: <strong className="text-white tabular-nums">{totalSheets}</strong>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {totalSheets > 1 && (
             <button
               type="button"
